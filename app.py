@@ -1,24 +1,33 @@
 import streamlit as st
+from llm_api import get_response
+
+st.set_page_config(page_title="My AI Chatbot")
 
 st.title("🤖 My AI Chatbot")
-st.write("Welcome to my Generative AI project!")
+st.write("Welcome! Ask me anything.")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
 
-user_input = st.chat_input("Ask me anything...")
+for msg in st.session_state.messages:
+    with st.chat_message(msg["role"]):
+        st.write(msg["content"])
+
+user_input = st.chat_input("Type your message...")
 
 if user_input:
     st.session_state.messages.append(
         {"role": "user", "content": user_input}
     )
 
-    response = "Hello! I am your AI chatbot. You asked: " + user_input
+    with st.chat_message("user"):
+        st.write(user_input)
+
+    answer = get_response(user_input)
 
     st.session_state.messages.append(
-        {"role": "assistant", "content": response}
+        {"role": "assistant", "content": answer}
     )
 
-for message in st.session_state.messages:
-    with st.chat_message(message["role"]):
-        st.write(message["content"])
+    with st.chat_message("assistant"):
+        st.write(answer)
